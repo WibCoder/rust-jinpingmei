@@ -833,13 +833,6 @@
   window.addEventListener('hashchange', applyHash);
 
   // 初始加载
-  lastAppliedHash = location.hash || '#state/1';
+  lastAppliedHash = '';
   applyHash();
-  if (!location.hash || !location.hash.startsWith('#')) {
-    setChapter(1, false);
-  } else {
-    renderBottomBar();
-    renderStruct();
-    renderChapterEvents();
-  }
 })();
