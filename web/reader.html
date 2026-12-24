@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="zh-Hans" data-skin="day" data-type="song" class="compare">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="description" content="《金瓶梅》Rust 全百回重写：100 回正文、全部可试演指令、离线故事簿与自由指令试演台。">
+<title>金瓶梅 · Rust 十卷全百回</title>
+<script>document.documentElement.classList.add('js');</script>
+<style>__READER_CSS__</style>
+</head>
+<body>
+<div class="top">
+  <div class="bar">
+    <a href="#c1" class="brand" aria-label="金瓶梅，回到第一回">
+      <svg class="seal-mark" viewBox="0 0 24 24" aria-hidden="true"><rect x="1" y="1" width="22" height="22" rx="4" fill="currentColor" opacity=".12"/><path d="M12 4c1.6 2.5 1.6 4.5 0 7-1.6-2.5-1.6-4.5 0-7zm8 8c-2.5 1.6-4.5 1.6-7 0 2.5-1.6 4.5-1.6 7 0zM12 20c-1.6-2.5-1.6-4.5 0-7 1.6 2.5 1.6 4.5 0 7zM4 12c2.5-1.6 4.5-1.6 7 0-2.5 1.6-4.5 1.6-7 0z"/><circle cx="12" cy="12" r="1.8" fill="currentColor"/></svg>
+      金瓶梅
+    </a>
+    <nav aria-label="阅读工具">
+      <button type="button" data-view="toc" title="十卷目录">目录</button>
+      <button type="button" data-view="life" title="命数簿：截至当前回的内宅与因果">命数簿</button>
+      <span class="jump-wrap"><select id="jump" aria-label="跳回"></select></span>
+      <button type="button" id="rust" aria-pressed="true" title="Rust 对照：在每幕正文旁显示状态机指令">Rust</button>
+      <button type="button" id="code-only" aria-pressed="false" title="只看指令：隐藏正文散文，只看指令与状态">只看指令</button>
+      <button type="button" id="rehearse" title="打开网页试演台">试演</button>
+      <button type="button" data-view="search" title="全文搜索（快捷键 /）">搜索</button>
+      <button type="button" id="appearance" title="字号、字体与纸色">Aa</button>
+      <button type="button" id="night" aria-pressed="false" title="夜读模式">夜</button>
+      <a class="nav-src-link" href="index.html" title="打开源码与状态查看器（局面 State / 源码 / 规则）">源码站 ↗</a>
+    </nav>
+  </div>
+  <div id="progress"></div>
+</div>
+
+<dialog id="options" aria-label="阅读设置">
+  <form method="dialog">
+    <header class="dlg-h"><h2>阅读设置</h2><button type="button" class="close" data-close="options" aria-label="关闭设置">×</button></header>
+    <div class="choices">
+      <button type="button" data-skin="day" aria-pressed="true">纸感</button>
+      <button type="button" data-skin="dusk" aria-pressed="false">暮色</button>
+      <button type="button" data-skin="night" aria-pressed="false">夜读</button>
+    </div>
+    <label>字号 <input type="range" id="font" min="16" max="30" step="1" value="20"><output for="font" id="font-out">20</output></label>
+    <label>字体 <select id="typeface"><option value="song">宋体</option><option value="hei">黑体</option><option value="kai">楷体</option></select></label>
+  </form>
+</dialog>
+
+<dialog id="shelf" aria-label="目录与命数簿">
+  <div class="shelf-inner">
+    <header class="dlg-h"><h2 id="shelf-title">目录</h2><button type="button" class="close" data-close="shelf" aria-label="关闭">×</button></header>
+    <div class="shelf-tabs">
+      <button type="button" data-shelf-tab="toc" class="active">十卷目录</button>
+      <button type="button" data-shelf-tab="life">命数簿（随阅读进度）</button>
+    </div>
+    <section id="shelf-toc">
+      <div class="toc-filter-wrap"><input type="search" id="toc-filter" placeholder="筛选回目、人物或回号…" autocomplete="off"></div>
+      <div id="toc-tree"></div>
+    </section>
+    <section id="shelf-life" hidden>
+      <div id="life-body" class="life-body"></div>
+    </section>
+  </div>
+</dialog>
+
+<dialog id="searchbox" aria-label="全文搜索">
+  <div class="search-inner">
+    <header class="dlg-h"><h2>全文搜索</h2><button type="button" class="close" data-close="searchbox" aria-label="关闭">×</button></header>
+    <input type="search" id="reader-search" placeholder="搜索人物、回目、正文片段或 Rust 指令…（Enter 跳到第一条）" autocomplete="off">
+    <div id="reader-results" class="search-results"></div>
+  </div>
+</dialog>
+
+<dialog id="lab" aria-labelledby="lab-title">
+  <header class="lab-h">
+    <button type="button" class="close" data-close="lab" aria-label="关闭试演">×</button>
+    <h2 id="lab-title">试演台</h2>
+    <div class="preset-list" id="preset-list" aria-label="经典场面快速试演"></div>
+  </header>
+  <div class="experiment">
+    <p class="origin-line">当前选位：<a class="origin" href="#c1"></a></p>
+    <div class="variants" aria-label="选择改动方式"></div>
+    <div class="custom-builder" id="custom-builder" hidden>
+      <div class="cb-tabs">
+        <button type="button" class="chip-btn active" data-cb-mode="form">表单拼装</button>
+        <button type="button" class="chip-btn" data-cb-mode="raw">直接写指令</button>
+        <span class="muted cb-hint">在此位置写入新指令并后推全书，检验是否与后文状态机冲突</span>
+      </div>
+      <div id="cb-form">
+        <div class="cb-row">
+          <label>指令名 <select id="cb-op"></select></label>
+          <span id="cb-summary" class="muted"></span>
+        </div>
+        <div id="cb-args" class="cb-args"></div>
+      </div>
+      <div id="cb-raw" hidden>
+        <input type="text" id="cb-raw-input" placeholder='例如：转身(潘金莲, 侧室, 正室) 或 使银("添置药材", 300)' autocomplete="off">
+        <p class="muted cb-raw-tip">支持全部 21 个中文指令；字符串参数加英文双引号。也可直接点「试演」按钮运行解析。</p>
+      </div>
+      <div class="cb-run-row">
+        <code id="cb-preview" class="cb-preview"></code>
+        <button type="button" class="accent-btn" id="cb-run">在选位试演此自定义指令</button>
+      </div>
+    </div>
+    <div class="revision"></div>
+    <div class="flow" aria-live="polite">
+      <div><small>改前状态</small><strong></strong><span></span></div>
+      <i aria-hidden="true">→</i>
+      <div><small>改后状态</small><strong></strong><span></span></div>
+      <i aria-hidden="true">→</i>
+      <div><small>试演结果</small><strong></strong><span></span></div>
+    </div>
+    <div class="verdict">
+      <strong class="v-head"></strong>
+      <div class="v-stop"></div>
+      <div class="v-code-wrap"><small>相关指令</small><div class="v-code"><code></code></div></div>
+      <div class="v-why"></div>
+      <div class="v-follow"></div>
+      <div class="v-actions"><a class="jump accent-btn" href="#c1">跳到冲突那一幕</a><a class="open-reader-only ghost-btn" href="#c1">在阅读中查看原处</a></div>
+    </div>
+  </div>
+</dialog>
+
+<main id="book">
+__READER_ARTICLES__
+</main>
+
+<script id="jpm-trials" type="application/json">__JPM_TRIALS__</script>
+<script id="jpm-live" type="application/json">__JPM_LIVE__</script>
+<script>__JS_ENGINE__</script>
+<script>__READER_JS__</script>
+</body>
+</html>

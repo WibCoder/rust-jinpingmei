@@ -1,0 +1,32 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Use preinstalled stable Rust
+        run: rustup default stable
+
+      - name: Replay book and export static site
+        run: cargo run --release --bin jpm-export
+
+      - name: Check committed Pages HTML is up to date
+        run: git diff --exit-code -- docs/index.html docs/jinpingmei.html
+
+      - name: Engine tests
+        run: |
+          cargo test --release --test engine
+          cargo test --doc
+
+      - name: JS <-> Rust parity check
+        run: node tests/verify-js-engine.mjs

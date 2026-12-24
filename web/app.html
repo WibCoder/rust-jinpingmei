@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="zh-Hans" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="dark light">
+<meta name="description" content="《金瓶梅》Rust 全百回重写：源码、强类型规则、局面状态机与单步试演。">
+<title>rust-jinpingmei.rs · 源码与状态</title>
+<script>document.documentElement.classList.add('js');</script>
+<style>__APP_CSS__</style>
+</head>
+<body>
+<header class="topbar">
+  <a class="brand mono" href="#state/1" id="brand">rust-jinpingmei<span>.rs</span></a>
+  <nav class="tabs" aria-label="视图">
+    <button type="button" class="tab active" data-tab="state">局面 State</button>
+    <button type="button" class="tab" data-tab="file">源码 src/</button>
+    <button type="button" class="tab" data-tab="rule">规则 Event</button>
+  </nav>
+  <div class="top-right">
+    <a class="ext-link mono" href="jinpingmei.html" title="打开纸感阅读器（含试演台）">阅读器 ↗</a>
+    <button type="button" id="theme-toggle" class="ghost-btn" title="切换深色 IDE / 浅色纸感主题">浅色</button>
+  </div>
+</header>
+
+<main id="main">
+  <section id="view-state" class="view">
+    <div class="top-search-wrap">
+      <div class="top-search panel">
+        <span class="gs-icon mono" aria-hidden="true">⌕</span>
+        <input type="search" id="global-search" placeholder="搜索回目、人物、指令、伏笔或源码…（按 / 聚焦，Enter 跳转）" autocomplete="off" aria-label="全局搜索">
+        <span id="gs-count" class="muted mono"></span>
+        <button type="button" id="gs-clear" class="ghost-btn" title="清空搜索">清空</button>
+      </div>
+      <div id="gs-results" class="gs-results" hidden></div>
+    </div>
+
+    <div class="panel struct-panel">
+      <div class="panel-h mono">
+        <span id="state-snip-loc">src/state.rs · 结构定义</span>
+        <span class="legend"><i class="delta-dot"></i>Δ 上章变化（点击字段展开明细）</span>
+      </div>
+      <div id="state-struct" class="code-scroll"></div>
+      <div id="state-detail" class="state-detail" hidden></div>
+    </div>
+
+    <div class="panel events-panel">
+      <div class="panel-h mono">
+        <span id="ch-events-loc">本章事件流</span>
+        <span id="ev-summary" class="muted"></span>
+      </div>
+      <div id="ch-events"></div>
+    </div>
+  </section>
+
+  <section id="view-file" class="view" hidden>
+    <div class="file-layout">
+      <aside class="sidebar panel">
+        <div class="side-inputs">
+          <input type="search" id="file-filter" placeholder="筛选文件…" autocomplete="off">
+          <input type="search" id="src-search" placeholder="全局源码搜索…" autocomplete="off">
+        </div>
+        <div id="file-tree" class="file-tree"></div>
+        <div id="search-results" class="search-results" hidden></div>
+      </aside>
+      <div class="code-workspace panel">
+        <div class="panel-h file-bar">
+          <div id="crumb" class="crumb mono"></div>
+          <div class="file-tools">
+            <label id="fold-wrap" class="fold-label" title="把每幕正文折叠为注释，只留 Rust 代码">
+              <input type="checkbox" id="fold-toggle" checked>折叠正文
+            </label>
+            <input type="number" id="line-jump" min="1" placeholder="行号" title="输入行号后回车跳转">
+          </div>
+        </div>
+        <div class="file-tip muted mono" id="file-tip">行首绿色 ▶ 为该指令在全书中的「删去/微调」试演；当前回指令以左侧蓝条标出。</div>
+        <div id="file-code" class="code-scroll file-code-scroll">
+          <div id="file-code-inner" class="code-list"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="view-rule" class="view" hidden>
+    <div class="rule-layout">
+      <aside id="rule-nav" class="sidebar panel rule-nav"></aside>
+      <div id="rule-detail" class="rule-detail panel"></div>
+    </div>
+  </section>
+</main>
+
+<div class="state-bar panel" id="state-bar">
+  <div class="stepper">
+    <button type="button" id="ch-prev" class="icon-btn" title="上一回（←）">‹</button>
+    <input type="range" id="ch-slider" min="1" max="100" value="1" step="1" aria-label="章节滑块">
+    <button type="button" id="ch-next" class="icon-btn" title="下一回（→）">›</button>
+  </div>
+  <div class="book-jumps" id="book-jumps" aria-label="十卷跳转"></div>
+  <div class="ch-meta">
+    <span id="ch-coord" class="mono"></span>
+    <span id="ch-title"></span>
+    <span id="ch-book-title" class="muted"></span>
+  </div>
+  <div class="bar-chips mono" id="bar-chips"></div>
+</div>
+
+<script id="jpm-code-data" type="application/json">__JPM_DATA__</script>
+<script id="jpm-trials" type="application/json">__JPM_TRIALS__</script>
+<script>__APP_JS__</script>
+</body>
+</html>

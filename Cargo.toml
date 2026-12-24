@@ -1,0 +1,22 @@
+[package]
+name = "jpm"
+version = "0.1.0"
+edition = "2021"
+description = "金瓶梅 rewritten as a Rust state machine: 100 chapters, typed DSL instructions, replay and rehearsal"
+license = "MIT"
+publish = false
+authors = ["WibCoder"]
+readme = "README.md"
+repository = "https://github.com/WibCoder/rust-jinpingmei"
+homepage = "https://wibcoder.github.io/rust-jinpingmei/"
+
+[lib]
+name = "jpm"
+path = "src/lib.rs"
+
+[[bin]]
+name = "jpm-export"
+path = "src/bin/export.rs"
+
+[profile.release]
+opt-level = 3
