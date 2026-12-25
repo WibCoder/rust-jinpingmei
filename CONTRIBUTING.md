@@ -30,3 +30,16 @@ node tests/verify-js-engine.mjs
 - Commit 信息写清「做了什么」，一两句话说清动机。
 - 一次 PR 聚焦一件事，别把格式化重排和功能改动混在一起。
 - License 按仓库现有的 MIT License 贡献即可。
+
+## Commit 信息格式（Conventional Commits 轻量约定）
+
+后续新提交建议采用 Conventional Commits 轻量前缀格式：`<类型>: <一句话说明>`（类型后可带可选括号范围，如 `fix(reader): ...`）。常用前缀：
+
+- `feat`：新功能或内容改进
+- `fix`：缺陷修复
+- `docs`：文档改动
+- `chore`：杂项维护
+- `test`：测试相关
+- `ci`：CI 配置相关
+
+这只是文档层面的轻量约定，不加 CI 强制拦截，也不追溯历史自由格式提交。
